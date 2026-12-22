@@ -1,0 +1,47 @@
+---
+import Layout from "../../../components/layout.astro";
+import VideoPlayer from "../../../components/media/video-player.astro";
+import PostContent from "../../../components/post/post-content.astro";
+import { LANGUAGES } from "../../../config";
+import { films } from "../../../helpers";
+import { formatDate, pick, t } from "../../../i18n/ui";
+
+export async function getStaticPaths() {
+  return LANGUAGES.flatMap((lang) => films.map((film) => ({ params: { lang, slug: film.slug }, props: { film } })));
+}
+
+const { film } = Astro.props;
+const { lang } = Astro.params;
+const { date, undated, location, gear, cover, videoFormat } = film.data;
+const title = pick(film.data.title, lang);
+const description = pick(film.data.description, lang);
+const facts = [pick(location, lang), undated ? "" : formatDate(date, lang), gear].filter(Boolean);
+const tall = videoFormat === "portrait";
+---
+
+<Layout title={title} description={description} lang={lang} image={cover}>
+  <div
+    class:list={["max-w-screen-xl mx-auto px-4 sm:px-8 pt-2 pb-16 flex flex-col gap-8", tall && "lg:flex-row lg:gap-14"]}
+  >
+    <div class:list={[tall ? "shrink-0 lg:w-[27rem]" : "w-full"]}>
+      <VideoPlayer film={film} lang={lang} />
+    </div>
+    <div class="max-w-xl">
+      <h1 class="font-semibold text-white text-3xl sm:text-4xl tracking-tight">{title}</h1>
+      {description && <p class="mt-3 text-lg text-neutral-200">{description}</p>}
+      <ul class="mt-4 text-neutral-400">
+        {facts.map((fact) => <li>{fact}</li>)}
+      </ul>
+      {
+        film.body.trim() && (
+          <div class="mt-6 text-lg leading-relaxed">
+            <PostContent post={film} />
+          </div>
+        )
+      }
+      <a href={`/${lang}`} class="inline-block mt-6 py-2 text-neutral-300 underline underline-offset-4 hover:text-white">
+        {t(lang).back}
+      </a>
+    </div>
+  </div>
+</Layout>

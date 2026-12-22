@@ -2,24 +2,18 @@
 import Layout from "../../../components/layout.astro";
 import PostListing from "../../../components/post/post-list.astro";
 import { getPostsByLang } from "../../../helpers";
+import { t } from "../../../i18n/ui";
 
 export async function getStaticPaths() {
-  return [
-    {
-      params: { lang: "en" },
-      props: { posts: getPostsByLang("en") },
-    },
-    {
-      params: { lang: "fr" },
-      props: { posts: getPostsByLang("fr") },
-    },
-  ];
+  return [{ params: { lang: "en" } }, { params: { lang: "fr" } }];
 }
 
 const { lang } = Astro.params;
-const posts = getPostsByLang(lang);
 ---
 
-<Layout lang={lang}>
-  <PostListing posts={posts} />
+<Layout lang={lang} title={t(lang).articles}>
+  <div class="max-w-screen-xl mx-auto px-4 sm:px-8 pt-6 pb-20">
+    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-6">{t(lang).articles}</h1>
+    <PostListing posts={getPostsByLang(lang)} />
+  </div>
 </Layout>

@@ -1,77 +1,45 @@
 ---
-import Hero from "./media/hero.astro";
-import SectionHeader from "./media/section-header.astro";
-import VideoCard from "./media/video-card.astro";
-import PhotoTeaserGrid from "./media/photo-teaser-grid.astro";
-import FeaturedCombo from "./media/featured-combo.astro";
+import MediaCard from "./media/media-card.astro";
 import Lightbox from "./media/lightbox.astro";
-import PostListItem from "./post/post-list-item.astro";
-import { films, photos, getPostsByLang } from "../helpers";
+import PostList from "./post/post-list.astro";
+import { homeMedia, getPostsByLang } from "../helpers";
 import { t, resolveLang } from "../i18n/ui";
 
-type Props = {
-  lang?: string;
-};
+type Props = { lang?: string };
 
-const { lang } = Astro.props;
-const currentLang = resolveLang(lang);
-const strings = t(lang).home;
-const latestFilm = films.find((film) => !film.data.hideOnHomePage);
-const teaserPhotos = photos.filter((photo) => !photo.data.hideOnHomePage).slice(0, 4);
-const latestPosts = getPostsByLang(lang)
-  .filter((post: any) => post.data.hideOnHomePage !== true)
-  .slice(0, 3);
-const journalHref = `/${currentLang}/posts`;
-
-// The photo grid layout is designed for 3-4 photos and looks sparse/broken with
-// fewer. While the media library is this small, fold the film + photos into a
-// single "Featured" section instead of two nearly-identical teaser sections.
-const useCombinedShowcase = latestFilm && teaserPhotos.length > 0 && teaserPhotos.length <= 2;
+const lang = resolveLang(Astro.props.lang);
+const posts = getPostsByLang(lang).filter((post: any) => post.data.hideOnHomePage !== true);
 ---
 
-<Hero lang={lang} />
+<h1 class="sr-only">Thomas Bolteau</h1>
+
+<section id="media" class="wall max-w-screen-xl mx-auto px-4 sm:px-8 pt-2 pb-16">
+  {homeMedia.map(({ kind, entry }, i) => <MediaCard kind={kind} entry={entry} lang={lang} eager={i < 3} />)}
+</section>
 
 {
-  useCombinedShowcase ? (
-    <section class="max-w-screen-xl mx-auto px-4 sm:px-8 py-16">
-      <SectionHeader index="01" title={strings.featured} viewAllHref="/films" lang={lang} />
-      <FeaturedCombo film={latestFilm!} photos={teaserPhotos} lang={lang} />
-    </section>
-  ) : (
-    <>
-      {latestFilm && (
-        <section class="max-w-screen-xl mx-auto px-4 sm:px-8 py-16">
-          <SectionHeader index="01" title={strings.featuredFilm} viewAllHref="/films" lang={lang} />
-          <VideoCard film={latestFilm} featured lang={lang} />
-        </section>
-      )}
-
-      {teaserPhotos.length > 0 && (
-        <section class="max-w-screen-xl mx-auto px-4 sm:px-8 py-8">
-          <SectionHeader index="02" title={strings.latestPhotography} viewAllHref="/photography" lang={lang} />
-          <PhotoTeaserGrid photos={teaserPhotos} />
-        </section>
-      )}
-    </>
-  )
-}
-
-{
-  latestPosts.length > 0 && (
-    <section class="max-w-screen-xl mx-auto px-4 sm:px-8 py-16">
-      <SectionHeader
-        index={useCombinedShowcase ? "02" : "03"}
-        title={strings.latestJournal}
-        viewAllHref={journalHref}
-        lang={lang}
-      />
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {latestPosts.map((post: any) => (
-          <PostListItem post={post} />
-        ))}
-      </div>
+  posts.length > 0 && (
+    <section class="max-w-screen-xl mx-auto px-4 sm:px-8 pb-10">
+      <h2 class="text-white font-semibold mb-3">{t(lang).articles}</h2>
+      <PostList posts={posts} />
     </section>
   )
 }
 
-<Lightbox />
+<Lightbox lang={lang} />
+
+<style>
+  .wall {
+    --row: 20rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 2.25rem 1.25rem;
+  }
+  @media (max-width: 640px) {
+    .wall {
+      --row: 13rem;
+      gap: 1.75rem 0.75rem;
+    }
+  }
+</style>

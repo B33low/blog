@@ -1,49 +1,54 @@
 ---
-import "katex/dist/katex.min.css";
 import "../styles/global.css";
-import { GOOGLE_GTAG } from "../config";
-import { ViewTransitions } from "astro:transitions";
+import { getImage } from "astro:assets";
+import { SITE_FAVICON, SITE_TITLE } from "../config";
+import { isLocalImage } from "../helpers";
 
 export interface Props {
   title: string;
   description: string;
+  // Picture shown when the page is shared: a file of the repo or a URL.
+  image?: any;
+  // Loads KaTeX and Mermaid. Only articles need them.
+  article?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, image, article = false } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const preview = isLocalImage(image)
+  ? (await getImage({ src: image, width: Math.min(1200, image.width), format: "jpg" })).src
+  : image;
+const previewURL = preview && new URL(preview, Astro.site);
 ---
 
-<!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/png" href="/favicon.webp" />
+<link rel="icon" type="image/png" href={SITE_FAVICON} />
+<link rel="apple-touch-icon" href={SITE_FAVICON} />
+<meta name="theme-color" content="#0f171c" />
 
-<link rel="alternate" type="application/rss+xml" title={title} href={new URL("rss.xml", Astro.site)} />
-<atom:link href={Astro.url} rel="self" type="application/rss+xml"></atom:link>
-<!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-<!-- Google tag (gtag.js) -->
-
-<script
-  defer
-  src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"
-  onload="mermaid.initialize(window.mermaidConfig); mermaid.run({ querySelector: '.mermaid' });"></script>
-<!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title} />
 <meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL("rss.xml", Astro.site)} />
 
-<!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+{previewURL && <meta property="og:image" content={previewURL} />}
+<meta name="twitter:card" content="summary_large_image" />
 
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-
-<ViewTransitions />
+{
+  article && (
+    <>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+      <script
+        is:inline
+        defer
+        src="https://cdn.jsdelivr.net/npm/mermaid@10.9.5/dist/mermaid.min.js"
+        onload="mermaid.initialize(window.mermaidConfig); mermaid.run({ querySelector: '.mermaid' });"
+      />
+    </>
+  )
+}

@@ -1,14 +1,16 @@
 ---
 import Layout from "../../components/layout.astro";
 import HomeContent from "../../components/home-content.astro";
+import { homeMedia } from "../../helpers";
 
 export async function getStaticPaths() {
   return [{ params: { lang: "en" } }, { params: { lang: "fr" } }];
 }
 
 const { lang } = Astro.params;
+const first = homeMedia[0]?.entry.data;
 ---
 
-<Layout title="Weekend stories, films & things I build" lang={lang}>
+<Layout lang={lang} image={first?.cover ?? first?.thumbnail ?? first?.image}>
   <HomeContent lang={lang} />
 </Layout>

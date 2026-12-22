@@ -8,5 +8,7 @@ import { posts, tags } from "../../helpers";
 
 <Layout>
   <SlugList slugs={tags} generateLink={(slug: string) => `/tags/${encodeURI(slug)}`} />
-  <PostListing posts={posts} />
+  <div class="max-w-screen-xl mx-auto px-4 sm:px-8 pb-20">
+    <PostListing posts={posts} />
+  </div>
 </Layout>

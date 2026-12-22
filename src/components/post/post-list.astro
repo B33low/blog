@@ -1,16 +1,22 @@
 ---
-import { type CollectionEntry } from "astro:content";
-import PostListItem from "./post-list-item.astro";
-import { CollectionType } from "../../types";
-type Props = {
-  posts: CollectionEntry<CollectionType.Blog>[];
-};
+import { postUrl } from "../../helpers";
+
+type Props = { posts: any[] };
 
 const { posts } = Astro.props;
 ---
 
-<div
-  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-y-10 gap-x-0 sm:gap-x-10 max-w-screen-2xl mx-auto px-4 pb-16 sm:px-8"
->
-  {(posts ?? []).map((post) => <PostListItem post={post} />)}
-</div>
+<ul>
+  {
+    (posts ?? []).map((post) => (
+      <li class="border-t border-white/15">
+        <a href={postUrl(post)} class="group flex justify-between gap-6 py-3">
+          <span class="text-neutral-200 group-hover:text-white group-hover:underline underline-offset-4">
+            {post.data.title}
+          </span>
+          <span class="text-neutral-400 tabular-nums">{new Date(post.data.date).getFullYear()}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

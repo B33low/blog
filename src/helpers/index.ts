@@ -43,32 +43,34 @@ export const tags = Array.from(
 
 export const years = Array.from(new Set(posts.map((post:any) => new Date(post.data.date).getFullYear().toString()))).sort();
 
-// Films and photos are not localized per-language (media speaks for itself),
-// so unlike blog posts these collections live flat, outside /en /fr folders.
-export const films = (await getCollection(CollectionType.Films, ({ data }:any) => {
-  return data.draft !== true;
-})).sort((a:any, b:any) =>
-  new Date(a.data.date).valueOf() > new Date(b.data.date).valueOf() ? -1 : 1,
-);
+// Films, photos and paintings live flat, outside the /en /fr folders: the
+// picture is the same, only its title is translated.
+const published = async (name: any): Promise<any[]> =>
+  (await getCollection(name, ({ data }: any) => data.draft !== true)).sort(
+    (a: any, b: any) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
+  );
 
-export const filmTags = Array.from(
-  new Set(
-    films
-      .map((film:any) => (film.data.tags && film.data.tags.length ? film.data.tags : []))
-      .flat(),
-  ),
-).sort();
+export const films = await published(CollectionType.Films);
+export const photos = await published(CollectionType.Photos);
+export const paintings = await published(CollectionType.Paintings);
 
-export const photos = (await getCollection(CollectionType.Photos, ({ data }:any) => {
-  return data.draft !== true;
-})).sort((a:any, b:any) =>
-  new Date(a.data.date).valueOf() > new Date(b.data.date).valueOf() ? -1 : 1,
-);
+export type MediaKind = "film" | "photo" | "painting";
 
-export const photoTags = Array.from(
-  new Set(
-    photos
-      .map((photo:any) => (photo.data.tags && photo.data.tags.length ? photo.data.tags : []))
-      .flat(),
-  ),
-).sort();
+// Everything on the homepage, newest first.
+export const homeMedia: { kind: MediaKind; entry: any }[] = [
+  ...films.map((entry) => ({ kind: "film" as const, entry })),
+  ...photos.map((entry) => ({ kind: "photo" as const, entry })),
+  ...paintings.map((entry) => ({ kind: "painting" as const, entry })),
+]
+  .filter(({ entry }) => !entry.data.hideOnHomePage)
+  .sort((a, b) => new Date(b.entry.data.date).valueOf() - new Date(a.entry.data.date).valueOf());
+
+const FOLDERS = { film: "films", photo: "photography", painting: "paintings" };
+export const mediaUrl = (kind: MediaKind, slug: string, lang: string) => `/${lang}/${FOLDERS[kind]}/${slug}`;
+
+export const postUrl = (post: any) => {
+  const [lang, ...slug] = post.slug.split("/");
+  return `/${lang}/posts/${slug.join("/")}`;
+};
+
+export const isLocalImage = (image: any) => typeof image === "object" && !!image?.src;

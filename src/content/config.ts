@@ -28,14 +28,14 @@ const blog = defineCollection({
     }),
 });
 
-// in case we want to change the schema of the projects, we can do it here
-const projects = blog;
+// A text that is either the same everywhere, or written once per language.
+const localized = z.union([z.string(), z.object({ fr: z.string(), en: z.string() })]);
 
 const films = defineCollection({
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      description: z.string(),
+      title: localized,
+      description: localized.optional(),
       draft: z.boolean().optional(),
       hideOnHomePage: z.boolean().optional(),
       featured: z.boolean().optional(),
@@ -70,7 +70,7 @@ const films = defineCollection({
       videoFormat: z.enum(["auto", "landscape", "portrait", "square"]).default("landscape"),
 
       duration: z.string().optional(),
-      location: z.string().optional(),
+      location: localized.optional(),
       gear: z.string().optional(),
     }).superRefine((data, ctx) => {
       if (!data.videoWebUrl && !data.videoUrl) {
@@ -86,8 +86,8 @@ const films = defineCollection({
 const photos = defineCollection({
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      description: z.string().optional(),
+      title: localized,
+      description: localized.optional(),
       draft: z.boolean().optional(),
       hideOnHomePage: z.boolean().optional(),
       featured: z.boolean().optional(),
@@ -110,8 +110,25 @@ const photos = defineCollection({
       // originals, point this at a pre-generated WebP/AVIF thumbnail.
       thumbnail: image().or(z.string()).optional(),
 
-      location: z.string().optional(),
+      location: localized.optional(),
+
+      // Width / height, for pictures hosted outside the repo.
+      ratio: z.number().positive().optional(),
+
+      // Hides the date. It is then only used to order the wall.
+      undated: z.boolean().optional(),
+    }).superRefine((data, ctx) => {
+      if (typeof data.image === "string" && !data.ratio) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["ratio"],
+          message: "A picture given as a URL needs its ratio (width / height), e.g. 0.5625 for a vertical 9:16.",
+        });
+      }
     }),
 });
 
-export const collections = { blog, projects, films, photos };
+// Same fields as a photo: a picture (file next to the .mdx, or URL), a title, a date.
+const paintings = photos;
+
+export const collections = { blog, films, photos, paintings };

@@ -40,5 +40,7 @@ const { slug, posts, years } = Astro.props;
 
 <Layout>
   <SlugList slugs={years} activeSlug={slug} generateLink={(slug) => `/date/${encodeURI(slug)}`} />
-  <PostListing posts={posts} />
+  <div class="max-w-screen-xl mx-auto px-4 sm:px-8 pb-20">
+    <PostListing posts={posts} />
+  </div>
 </Layout>

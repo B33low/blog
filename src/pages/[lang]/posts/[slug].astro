@@ -2,7 +2,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import Layout from "../../../components/layout.astro";
 import Tag from "../../../components/tag.astro";
-import Slogan from "../../../components/slogan.astro";
 
 // MDX Components
 import DateTag from "../../../components/date-tag.astro";
@@ -46,35 +45,26 @@ const altUrls = Object.fromEntries(
 );
 ---
 
-<Layout title={post.data.title} description={post.data.description} lang={lang} altUrls={altUrls}>
-  <Fragment slot="meta">
-    <meta property="og:image" content={coverSrc} />
-    <meta property="twitter:image" content={coverSrc} />
-  </Fragment>
-
-  <!-- WIDER OUTER CONTAINER -->
+<Layout title={post.data.title} description={post.data.description} lang={lang} altUrls={altUrls} image={cover} article>
   <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 flex flex-col gap-8">
-    <!-- WIDER HEADER BLOCK -->
     <div class="flex flex-col gap-6 items-center justify-center mx-auto w-full max-w-3xl text-center">
-      <h1 id="header" class="text-5xl font-title font-black text-white">{post.data.title}</h1>
-      <div class="flex items-center justify-center gap-2">
-        <DateTag date={post.data.date} />
+      <h1 id="header" class="text-3xl sm:text-5xl font-bold tracking-tight text-white">{post.data.title}</h1>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <DateTag date={post.data.date} lang={lang} />
         {post.data.tags?.map((tag: string) => <Tag tag={tag} />)}
       </div>
       <p class="text-lg text-white max-w-2xl">{post.data.description}</p>
     </div>
 
-    <!-- COVER CAN GROW MORE ON BIG SCREENS -->
-    {coverSrc && <img src={coverSrc} alt={post.data.title} class="w-full max-w-5xl mx-auto rounded-lg" />}
+    {coverSrc && <img src={coverSrc} alt={post.data.title} class="w-full max-w-3xl mx-auto" />}
   </div>
 
-  <!-- CONTENT: WIDER, WITH TAILWIND TYPOGRAPHY FOR NICE MEASURE -->
   <article
-    class="relative mx-auto w-full px-4 sm:px-6 lg:px-8 text-xl leading-relaxed text-white bg-neutral-900/90 rounded-lg max-w-4xl xl:max-w-5xl 2xl:max-w-6xl"
+    class="relative mx-auto w-full px-4 sm:px-6 lg:px-8 text-lg leading-relaxed text-white max-w-3xl"
   >
     <div
       class="prose prose-invert prose-lg xl:prose-xl max-w-none
-              prose-p:text-justify prose-li:text-justify prose-blockquote:text-justify [&_p]:my-4
+              [&_p]:my-4
               [&_p:first-child]:mt-0
               [&_p:last-child]:mb-0
               [hyphens:auto]"
@@ -82,8 +72,6 @@ const altUrls = Object.fromEntries(
       <PostContent post={post} />
     </div>
   </article>
-
-  <Slogan atBottom />
 </Layout>
 
 <script>

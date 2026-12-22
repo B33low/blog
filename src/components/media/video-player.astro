@@ -1,26 +1,29 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
 import { CollectionType } from "../../types";
+import { t } from "../../i18n/ui";
 
 type Props = {
   film: CollectionEntry<CollectionType.Films>;
+  lang?: string;
 };
 
-const { film } = Astro.props;
+const { film, lang } = Astro.props;
+const strings = t(lang).player;
 
 const cover = film.data.cover;
 const isCoverObject = typeof cover === "object" && (cover as any)?.src;
-const posterSrc = isCoverObject ? (cover as any).src : (cover as string);
+const posterSrc = isCoverObject ? (await getImage({ src: cover as any })).src : (cover as string);
 
 const videoFormat = film.data.videoFormat ?? "landscape";
 const webUrl = (film.data.videoWebUrl ?? film.data.videoUrl)!;
 const originalUrl = film.data.videoOriginalUrl;
 const originalBitrateMbps = film.data.originalBitrateMbps;
-const originalCodec = film.data.originalCodec ?? "HEVC / H.265";
 
 const formatClasses = {
   landscape: "w-full",
-  portrait: "w-auto max-w-full max-h-[85vh]",
+  portrait: "w-full sm:w-auto max-w-full max-h-[85vh]",
   square: "w-full max-w-[720px] max-h-[85vh]",
   auto: "w-auto max-w-full max-h-[85vh]",
 };
@@ -35,9 +38,10 @@ function durationToSeconds(value?: string) {
 }
 
 function formatDataSize(bytes: number) {
+  const [giga, mega] = lang === "fr" ? ["Go", "Mo"] : ["GB", "MB"];
   const gb = bytes / 1_000_000_000;
-  if (gb >= 1) return `${gb.toFixed(gb >= 10 ? 0 : 1)} GB`;
-  return `${Math.round(bytes / 1_000_000)} MB`;
+  if (gb >= 1) return `${gb.toLocaleString(lang, { maximumFractionDigits: gb >= 10 ? 0 : 1 })} ${giga}`;
+  return `${Math.round(bytes / 1_000_000)} ${mega}`;
 }
 
 const durationSeconds = durationToSeconds(film.data.duration);
@@ -51,83 +55,79 @@ const perMinuteData = originalBitrateMbps
   : undefined;
 ---
 
-<div class="w-full" data-quality-player data-web-url={webUrl} data-original-url={originalUrl ?? ""}>
+<div class="w-full" data-quality-player data-web-url={webUrl} data-original-url={originalUrl ?? ""} data-web-note={strings.webNote} data-original-note={strings.originalNote} data-web-label={strings.web} data-original-label={strings.original}>
   <div class="flex justify-center w-full">
     <video
       controls
       playsinline
       preload="metadata"
       poster={posterSrc}
-      class:list={["block h-auto mx-auto rounded-xl bg-black object-contain", formatClasses[videoFormat]]}
+      class:list={["block h-auto mx-auto bg-black object-contain", formatClasses[videoFormat]]}
       data-video
     >
       <source src={webUrl} type="video/mp4" />
 
-      Your browser doesn't support embedded video.
-      <a href={webUrl}>Open the web version</a>
+      {strings.unsupported}
+      <a href={webUrl}>{strings.open}</a>
     </video>
   </div>
 
   {
     originalUrl && (
-      <div class="mt-4 rounded-xl border border-white/10 bg-zinc-900/70 p-3 sm:p-4 backdrop-blur-sm">
+      <div class="mt-4 rounded-xl bg-white/5 p-3 sm:p-4">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="min-w-0">
-            <p class="text-sm font-semibold text-white" data-quality-title>Web HQ</p>
-            <p class="mt-0.5 text-xs leading-relaxed text-slate-400" data-quality-description>
-              Optimized for streaming. The original master is only loaded if you explicitly select it.
+            <p class="text-sm font-semibold text-white" data-quality-title>{strings.web}</p>
+            <p class="mt-0.5 text-sm leading-relaxed text-neutral-400" data-quality-description>
+              {strings.webNote}
             </p>
           </div>
 
-          <div class="inline-flex w-fit rounded-lg bg-black/30 p-1" role="group" aria-label="Video quality">
+          <div class="inline-flex w-fit rounded-lg bg-black/30 p-1" role="group" aria-label={strings.quality}>
             <button
               type="button"
-              class="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-colors"
+              class="rounded-md bg-white px-3 py-2.5 text-sm font-semibold text-zinc-950 transition-colors"
               data-quality="web"
               aria-pressed="true"
             >
-              Web HQ
+              {strings.web}
             </button>
             <button
               type="button"
-              class="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+              class="rounded-md px-3 py-2.5 text-sm font-semibold text-neutral-300 transition-colors hover:text-white"
               data-quality="original"
               aria-pressed="false"
             >
-              Original 4K
+              {strings.original}
             </button>
           </div>
         </div>
 
         <div class="mt-3 hidden rounded-lg border border-amber-400/25 bg-amber-400/10 p-3" data-original-warning>
-          <p class="text-sm font-semibold text-amber-200">High data usage</p>
-          <p class="mt-1 text-xs leading-relaxed text-amber-100/75">
-            This is the {originalCodec} camera-quality version
-            {originalBitrateMbps ? ` at about ${originalBitrateMbps} Mb/s` : ""}.
-            {perMinuteData ? ` Expect roughly ${perMinuteData} per minute` : ""}
-            {originalEstimatedSize ? ` (${originalEstimatedSize} for this film)` : ""}.
-            It can use a significant amount of mobile data and needs a fast connection.
+          <p class="text-sm font-semibold text-amber-200">{strings.warningTitle}</p>
+          <p class="mt-1 text-sm leading-relaxed text-amber-100">
+            {strings.warning(originalEstimatedSize ?? "", perMinuteData ?? "")}
           </p>
           <div class="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              class="rounded-md bg-amber-300 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-amber-200"
+              class="rounded-md bg-amber-300 px-3 py-2.5 text-sm font-bold text-zinc-950 hover:bg-amber-200"
               data-confirm-original
             >
-              Play original anyway
+              {strings.confirm}
             </button>
             <button
               type="button"
-              class="rounded-md border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/5"
+              class="rounded-md border border-white/10 px-3 py-2.5 text-sm font-semibold text-neutral-200 hover:bg-white/5"
               data-cancel-original
             >
-              Keep Web HQ
+              {strings.cancel}
             </button>
           </div>
         </div>
 
         <p class="mt-2 hidden text-xs text-rose-300" data-quality-error>
-          This browser could not play the original HEVC file. Switched back to Web HQ.
+          {strings.error}
         </p>
       </div>
     )
@@ -163,16 +163,14 @@ const perMinuteData = originalBitrateMbps
 
         webButton.classList.toggle("bg-white", !originalActive);
         webButton.classList.toggle("text-zinc-950", !originalActive);
-        webButton.classList.toggle("text-slate-300", originalActive);
+        webButton.classList.toggle("text-neutral-300", originalActive);
         originalButton.classList.toggle("bg-white", originalActive);
         originalButton.classList.toggle("text-zinc-950", originalActive);
-        originalButton.classList.toggle("text-slate-300", !originalActive);
+        originalButton.classList.toggle("text-neutral-300", !originalActive);
 
-        if (title) title.textContent = originalActive ? "Original 4K" : "Web HQ";
+        if (title) title.textContent = (originalActive ? root.dataset.originalLabel : root.dataset.webLabel) ?? "";
         if (description) {
-          description.textContent = originalActive
-            ? "Camera-quality master selected. High bandwidth mode is active."
-            : "Optimized for streaming. The original master is only loaded if you explicitly select it.";
+          description.textContent = (originalActive ? root.dataset.originalNote : root.dataset.webNote) ?? "";
         }
       };
 
@@ -230,5 +228,4 @@ const perMinuteData = originalBitrateMbps
   }
 
   setupQualityPlayers();
-  document.addEventListener("astro:page-load", setupQualityPlayers);
 </script>

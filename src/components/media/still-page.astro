@@ -1,0 +1,46 @@
+---
+import Layout from "../layout.astro";
+import Lightbox from "./lightbox.astro";
+import Picture from "./picture.astro";
+import { isLocalImage } from "../../helpers";
+import { formatDate, pick, t } from "../../i18n/ui";
+
+// The page of one photo or one painting.
+type Props = { entry: any; lang?: string };
+
+const { entry, lang } = Astro.props;
+const { image, thumbnail, date, undated } = entry.data;
+const title = pick(entry.data.title, lang);
+const description = pick(entry.data.description, lang);
+const facts = [pick(entry.data.location, lang), undated ? "" : formatDate(date, lang)].filter(Boolean).join(", ");
+const full = isLocalImage(image) ? image.src : image;
+---
+
+<Layout title={title} description={description} lang={lang} image={thumbnail ?? image}>
+  <div class="max-w-screen-xl mx-auto px-4 sm:px-8 pt-2 pb-16">
+    <a
+      href={full}
+      class="block w-fit max-w-full"
+      aria-label={t(lang).original}
+      data-lightbox-trigger
+      data-full-src={full}
+      data-title={title}
+      data-meta={facts}
+    >
+      <Picture
+        src={thumbnail ?? image}
+        alt={title}
+        eager
+        sizes="(max-width: 1280px) 100vw, 1216px"
+        class="block w-auto h-auto max-w-full max-h-[72vh]"
+      />
+    </a>
+    <h1 class="mt-5 font-semibold text-white text-2xl sm:text-3xl tracking-tight">{title}</h1>
+    {description && <p class="mt-2 text-lg text-neutral-200 max-w-xl">{description}</p>}
+    {facts && <p class="mt-1 text-neutral-400">{facts}</p>}
+    <a href={`/${lang}`} class="inline-block mt-4 py-2 text-neutral-300 underline underline-offset-4 hover:text-white">
+      {t(lang).back}
+    </a>
+  </div>
+  <Lightbox lang={lang} />
+</Layout>

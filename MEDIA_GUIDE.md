@@ -1,4 +1,11 @@
-# Adding Films & Photos
+# Adding videos, photos and paintings
+
+Everything lands on the homepage, newest first.
+
+- **Painting:** put the picture in `src/content/paintings`, copy `_template.mdx` next to it, rename it, change the title, the date and the picture name.
+- **Photo or video hosted on R2:** see below. A photo given as a URL also needs `ratio` (width / height).
+- `title`, `description` and `location` accept one text, or `{ fr: "...", en: "..." }`.
+- `undated: true` hides the date. The date is then only used for the order.
 
 The `films` and `photos` collections sit alongside the technical blog. Media is hosted outside GitHub Pages, ideally on Cloudflare R2 behind `media.hexadecilab.com`.
 

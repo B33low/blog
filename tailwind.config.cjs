@@ -5,11 +5,11 @@ module.exports = {
   content: ["./src/**/*.{astro,mdx,ts,tsx}"],
   theme: {
     extend: {
+      // One dark blue-black everywhere, taken from the bottom of the dive photo.
+      colors: { deep: "#0f171c" },
       fontFamily: {
-        sans: ["Inter"].concat(defaultTheme.fontFamily.sans),
-        title: ["Noto Sans", "Familjen Grotesk"].concat(defaultTheme.fontFamily.sans),
-        logo: ["Poppins"].concat(defaultTheme.fontFamily.sans),
-        mono: ["JetBrains Mono"].concat(defaultTheme.fontFamily.mono),
+        // System fonts: nothing to download.
+        mono: defaultTheme.fontFamily.mono,
       },
     },
   },
