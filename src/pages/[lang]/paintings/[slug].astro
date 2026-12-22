@@ -1,0 +1,11 @@
+---
+import StillPage from "../../../components/media/still-page.astro";
+import { LANGUAGES } from "../../../config";
+import { paintings } from "../../../helpers";
+
+export async function getStaticPaths() {
+  return LANGUAGES.flatMap((lang) => paintings.map((entry) => ({ params: { lang, slug: entry.slug }, props: { entry } })));
+}
+---
+
+<StillPage entry={Astro.props.entry} lang={Astro.params.lang} />

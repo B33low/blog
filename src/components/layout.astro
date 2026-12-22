@@ -1,41 +1,39 @@
 ---
-import { SITE_DESCRIPTION, SITE_TITLE } from "../config";
+import { SITE_TITLE } from "../config";
+import { resolveLang, t } from "../i18n/ui";
 import Footer from "./footer.astro";
 import Header from "./header.astro";
 import Meta from "./meta.astro";
-import StarBackground from "./react/StarBackground.tsx";
-
-import "@fontsource/poppins";
 
 type Props = {
   title?: string;
   description?: string;
-  hideFooter?: boolean;
+  image?: any;
+  article?: boolean;
   lang?: string;
   altUrls?: Record<string, string>;
 };
 
-const { title, description, hideFooter, lang, altUrls } = Astro.props;
+const { title, description, image, article, lang, altUrls } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={Astro.currentLocale} class="bg-slate-900">
+<html lang={resolveLang(lang)}>
   <head>
-    <Meta title={title ? `${title} · ${SITE_TITLE}` : SITE_TITLE} description={description ?? SITE_DESCRIPTION} />
-    <slot name="meta" />
+    <Meta
+      title={title ? `${title} · ${SITE_TITLE}` : SITE_TITLE}
+      description={description || t(lang).description}
+      image={image}
+      article={article}
+    />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="google-site-verification" content="nUoivvwBlxWZu9esRO9rnDRhyisL5deSHuV-lz5bAEs" />
   </head>
-  <body class="relative bg-neutral-900">
-    <div id="layout-container" class="z-10 flex flex-col h-full mb-8 overflow-y-scroll antialiased transparent">
-      <Header lang={lang} altUrls={altUrls} />
-
-      <div class="flex-auto">
-        <slot />
-      </div>
-      {!hideFooter && <Footer lang={lang} />}
-    </div>
-
-    <StarBackground client:idle />
+  <body>
+    <Header lang={lang} altUrls={altUrls} />
+    <main class="flex-auto">
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>

@@ -1,33 +1,36 @@
-html,
-body {
-  width: 100vw;
-  height: 100vh;
-  content-visibility: auto;
+html {
+  background: theme("colors.deep");
+  color: theme("colors.neutral.100");
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-*:focus-visible {
-  outline: none;
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
- 
+
+:focus-visible {
+  outline: 2px solid theme("colors.neutral.100");
+  outline-offset: 3px;
+}
 
 code {
-  @apply text-sm font-mono text-orange-500 font-medium p-1 bg-zinc-800/60 rounded-md;
+  @apply text-sm font-mono text-orange-400 font-medium p-1 bg-white/10 rounded;
 }
 
-ul,
-ol,
-menu {
+article :where(ul, ol, menu) {
   @apply list-disc ml-6 my-3;
 }
 
-li {
+article :where(li) {
   @apply mb-2;
 }
 
-
 pre.astro-code {
-  @apply px-4 py-3 rounded-lg text-xl !bg-zinc-800/60 leading-6 overflow-x-scroll;
+  @apply px-4 py-3 rounded-lg text-xl !bg-black/40 leading-6 overflow-x-auto;
 }
 
 svg.rough-annotation {

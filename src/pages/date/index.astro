@@ -8,5 +8,7 @@ import { posts, years } from "../../helpers";
 
 <Layout>
   <SlugList slugs={years as string[]} generateLink={(slug: string) => `/date/${encodeURI(slug)}`} />
-  <PostListing posts={posts} />
+  <div class="max-w-screen-xl mx-auto px-4 sm:px-8 pb-20">
+    <PostListing posts={posts} />
+  </div>
 </Layout>

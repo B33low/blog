@@ -1,6 +1,5 @@
 // @ts-check
 import mdx from "@astrojs/mdx";
-import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
 import { defineConfig } from "astro/config";
@@ -21,6 +20,13 @@ export default defineConfig({
     locales: LANGUAGES,
     defaultLocale: "en",
   },
+  // Pages that moved. Their old addresses keep working.
+  redirects: {
+    "/films": "/",
+    "/photography": "/",
+    "/posts": "/en/posts",
+    "/me": "/en/me",
+  },
   integrations: [
     mdx({
       syntaxHighlight: "shiki",
@@ -32,7 +38,6 @@ export default defineConfig({
     }),
     sitemap(),
     tailwind(),
-    react({ include: ["**/react/**/*"] }),
     icon({}),
   ],
   output: "static",

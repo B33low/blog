@@ -1,15 +1,17 @@
 ---
+import { formatDate } from "../i18n/ui";
+
 type Props = {
   date: string;
+  lang?: string;
 };
 
-const { date } = Astro.props;
+const { date, lang } = Astro.props;
 ---
 
 <a
-  href={`/date/${encodeURI(new Date(date).getFullYear().toString())}`}
-  target="_self"
-  class="px-2.5 py-1 rounded-lg text-xs bg-zinc-50"
+  href={`/date/${new Date(date).getFullYear()}`}
+  class="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 text-neutral-900"
 >
-  {date}
+  {formatDate(date, lang, true)}
 </a>

@@ -1,0 +1,25 @@
+---
+import { Image } from "astro:assets";
+import { isLocalImage } from "../../helpers";
+
+// One picture, whether it is a file of the repo (optimised by Astro) or a URL.
+type Props = { src: any; alt: string; sizes: string; eager?: boolean; class?: string };
+
+const { src, alt, sizes, eager = false, class: className } = Astro.props;
+const loading = eager ? "eager" : "lazy";
+---
+
+{
+  isLocalImage(src) ? (
+    <Image
+      src={src}
+      alt={alt}
+      loading={loading}
+      widths={[400, 700, 1000, 1500].filter((w) => w < src.width).concat(Math.min(src.width, 2200))}
+      sizes={sizes}
+      class={className}
+    />
+  ) : (
+    <img src={src} alt={alt} loading={loading} decoding="async" class={className} />
+  )
+}

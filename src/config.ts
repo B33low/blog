@@ -1,20 +1,9 @@
-export const SITE_FAVICON = "/bee_logo_dark_transparent.webp";
+export const SITE_FAVICON = "/favicon.png";
 export const SITE_LOGO = "/bee_logo_dark_transparent.webp";
-export const SITE_TITLE = "Thomas BOLTEAU";
+export const SITE_TITLE = "Thomas Bolteau";
 export const SITE_URL = "https://hexadecilab.com";
-export const SITE_DESCRIPTION = "Projects, adventures, photography and films by Thomas Bolteau.";
-export const ME_AVATAR = "/bee_logo_dark_transparent.webp";
 export const LANGUAGES = ["en", "fr"];
 export const DEFAULT_LANGUAGE = "en";
-interface ProjectEntry {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  externalLink: string;
-  details: string[];
-}
-
 interface WorkExperienceEntry {
   company: string;
   position: string;
@@ -33,33 +22,11 @@ interface WorkExperienceEntry {
 // Set PUBLIC_MEDIA_BASE_URL in your .env to override for local/staging use.
 export const MEDIA_BASE_URL = import.meta.env.PUBLIC_MEDIA_BASE_URL || "https://media.hexadecilab.com";
 
-// Hero copy is language-specific text, defined per-lang in src/i18n/ui.ts
-// (UI[lang].hero). Only the non-text bits (image) live here.
-export const HERO_IMAGE = "/hero-freedive.webp";
-
 export const CONTACTS = {
   linkedIn: "https://www.linkedin.com/in/thomas-bolteau",
   github: "https://github.com/B33low",
   email: "mailto:thomas.bolteau50@gmail.com",
   linkoftrust: "https://mainnet.linkoftrust.org/explore?user=HyzNSD8EyQKPr85H7j8mLSs27gsDm9AXpyo47HRD8rq8",
-};
-
-export const SLOGAN = "Engineer, Tinkerer, Explorer";
-
-export const ME_DESCRIPTION: Record<string, string> = {
-  en: `Hi, I'm Thomas, a French engineer who enjoys building things, learning new skills, and experimenting with a bit of everything.
-Originally an electronics engineer, I spend my time with embedded systems and video systems. I enjoy understanding how things work and turning ideas into something tangible, any random project I decide to explore.
-
-Outside of engineering, I'm curious about new hobbies. I enjoy crocheting, words, beautiful images, diving, and kitesurfing. In general, I like trying new things, exploring new places, and filming these experiences so I don't forget them.
-
-Hexadecilab is my little corner of the internet for all of this: projects, experiments, travels, photos, videos, notes, and everything that fascinates me at the moment.`,
-  fr: `Salut, je suis Thomas, un ingénieur qui aime construire des choses, apprendre de nouvelles compétences et expérimenter un peu tout.
-
-Électronicien à la base, je passe mon temps avec des systèmes embarqués et des systèmes vidéo. J'aime comprendre comment les choses fonctionnent et transformer des idées en quelque chose de concret, n'importe quel projet un peu random que je décide d'explorer.
-
-En dehors de l'ingénierie, je suis curieux des nouveaux hobbies. J'aime le crochet, les mots, les belles images, la plongée, le kite. En général j'aime essayer de nouvelles choses, explorer de nouveaux endroits, filmer ces expériences afin de ne pas les oublier.
-
-Hexadecilab, c'est mon petit coin d'internet pour tout ça : projets, expérimentations, voyages, photos, vidéos, notes, et tout ce qui me passionne du moment.`,
 };
 
 export const WORK_EXPERIENCE: WorkExperienceEntry[] = [
@@ -95,19 +62,3 @@ export const WORK_EXPERIENCE: WorkExperienceEntry[] = [
   //   },
 ];
 
-export const PROJECTS: ProjectEntry[] = [
-  // {
-  //   id: "my-first-rocket-launch",
-  //   title: "My First Rocket Launch",
-  //   description: "This is the first rocket launch I participated in. I was a member of the Interstellar Academy Program, and I was responsible for the rocket's navigation system. I was able to successfully navigate the rocket to the target destination.",
-  //   image: 'https://images.unsplash.com/photo-1516849841032-87cbac4d88f7?q=80&w=2370&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  //   externalLink: "https://www.nasa.gov/",
-  //   details: [
-  //     "Explaining space exploration concepts through creative illustrations.",
-  //     "Making it easier for aspiring explorers to understand the basics of interstellar travel.",
-  //     "Won an award in the interstellar creativity competition.",
-  //   ],
-  // },
-];
-
-export const GOOGLE_GTAG = "";

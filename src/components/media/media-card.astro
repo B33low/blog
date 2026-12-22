@@ -1,0 +1,79 @@
+---
+import Picture from "./picture.astro";
+import { isLocalImage, mediaUrl, type MediaKind } from "../../helpers";
+import { formatDate, pick, t } from "../../i18n/ui";
+
+type Props = { kind: MediaKind; entry: any; lang: string; eager?: boolean };
+
+const { kind, entry, lang, eager } = Astro.props;
+const { date, undated, duration, videoFormat } = entry.data;
+const isFilm = kind === "film";
+const title = pick(entry.data.title, lang);
+const full = isFilm ? entry.data.cover : entry.data.image;
+const image = isFilm ? full : (entry.data.thumbnail ?? full);
+const ratio: number = isLocalImage(image)
+  ? image.width / image.height
+  : (entry.data.ratio ?? { portrait: 9 / 16, landscape: 16 / 9, square: 1 }[videoFormat as string] ?? 3 / 2);
+const when = undated ? "" : formatDate(date, lang);
+const zoom = isFilm
+  ? {}
+  : {
+      "data-lightbox-trigger": true,
+      "data-full-src": isLocalImage(full) ? full.src : full,
+      "data-title": title,
+      "data-meta": when,
+    };
+---
+
+<a href={mediaUrl(kind, entry.slug, lang)} class="card group" style={`--r:${ratio.toFixed(4)}`} {...zoom}>
+  <span class="frame">
+    <Picture src={image} alt={title} eager={eager} sizes="(max-width: 640px) 100vw, 640px" />
+    {
+      isFilm && (
+        <span class="play">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M8 5v14l11-7z" fill="currentColor" />
+          </svg>
+          <span class="sr-only">{t(lang).play}</span>
+          {duration?.replace(/^0/, "")}
+        </span>
+      )
+    }
+  </span>
+  <span class="block mt-2.5 text-white group-hover:underline underline-offset-4">{title}</span>
+  {when && <span class="block text-neutral-400">{when}</span>}
+</a>
+
+<style>
+  /* Each picture takes a share of the row that matches its shape, so a full row
+     has one height and both edges line up. Nothing is ever cropped. */
+  .card {
+    flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row));
+    max-width: min(100%, calc(var(--r) * 36rem));
+    line-height: 1.35;
+  }
+  .frame {
+    display: block;
+    position: relative;
+  }
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--r);
+    object-fit: cover;
+  }
+  .play {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.5rem;
+    border-radius: 99px;
+    background: #fff;
+    color: theme("colors.deep");
+    font-weight: 600;
+  }
+</style>

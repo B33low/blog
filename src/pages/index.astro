@@ -1,10 +1,30 @@
 ---
-import Layout from "../components/layout.astro";
-import HomeContent from "../components/home-content.astro";
-
-const { lang } = Astro.params;
+import { SITE_TITLE } from "../config";
+import { t } from "../i18n/ui";
 ---
 
-<Layout title="Weekend stories, films & things I build">
-  <HomeContent lang={lang} />
-</Layout>
+<!-- GitHub Pages can't read the visitor's language, so the browser picks it here. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{SITE_TITLE}</title>
+    <meta name="description" content={t("en").description} />
+    <meta name="google-site-verification" content="nUoivvwBlxWZu9esRO9rnDRhyisL5deSHuV-lz5bAEs" />
+    <style>
+      html {
+        background: #0f171c;
+      }
+      a {
+        color: #fff;
+      }
+    </style>
+    <script is:inline>
+      const lang = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2)).find((l) => l === "fr" || l === "en");
+      location.replace("/" + (lang || "en"));
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=/en" /></noscript>
+  </head>
+  <body><a href="/en">English</a> <a href="/fr">Français</a></body>
+</html>
